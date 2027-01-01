@@ -169,16 +169,28 @@ def sentences(text):
                 yield sentence
 
 
-_t2s = None
+_opencc = None
+
+
+def simplify(sentence):
+    """Traditional to simplified, with OpenCC.
+
+    t2s leaves the particle 着 written as 著 (随著, 活著), which Taiwan and
+    Hong Kong usage does. tw2s fixes that but also turns simplified 显著 into
+    显着, so it is used only on sentences that t2s shows to be traditional.
+    """
+    global _opencc
+    if _opencc is None:
+        import opencc
+        _opencc = opencc.OpenCC('t2s'), opencc.OpenCC('tw2s')
+    t2s, tw2s = _opencc
+    simplified = t2s.convert(sentence)
+    return simplified if simplified == sentence else tw2s.convert(sentence)
 
 
 def work(text):
-    global _t2s
-    if _t2s is None:
-        import opencc
-        _t2s = opencc.OpenCC('t2s')
-    line = ''.join(sentences(text))
-    return _t2s.convert(line) + '\n' if line else ''
+    line = ''.join(simplify(s) for s in sentences(text))
+    return line + '\n' if line else ''
 
 
 def articles(stream):

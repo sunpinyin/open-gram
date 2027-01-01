@@ -2,7 +2,7 @@
 import io
 import unittest
 
-from wiki2text import articles, sentences
+from wiki2text import articles, sentences, simplify
 
 
 class SentencesTest(unittest.TestCase):
@@ -44,6 +44,15 @@ class SentencesTest(unittest.TestCase):
     def test_quotes_and_entities(self):
         self.check('他说：「你好，世界。」然后就离开了。', '他说：“你好，世界。”', '然后就离开了。')
         self.check('研究&amp;开发都很重要。', '研究&开发都很重要。')
+
+
+class SimplifyTest(unittest.TestCase):
+    def test_traditional(self):
+        self.assertEqual(simplify('隨著時間推移，他活著回來，顯著提升。'),
+                         '随着时间推移，他活着回来，显著提升。')
+
+    def test_simplified_is_left_alone(self):
+        self.assertEqual(simplify('他活着回来，显著提升。'), '他活着回来，显著提升。')
 
 
 class ArticlesTest(unittest.TestCase):
