@@ -50,3 +50,22 @@ lexicon:
 
 The previous release kept only 9 distinct words at the end of its trigrams,
 because of the `slmprune` bug; this one keeps 43,640.
+
+## License
+
+`lm_sc.3gm.arpa` is licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International license, the successor of the
+CC BY-SA 3.0 the earlier open-gram models were published under; see
+[`LICENSE`](LICENSE) or https://creativecommons.org/licenses/by-sa/4.0/.
+
+It was built from:
+
+- text of the Chinese Wikipedia, by the Wikipedia contributors, licensed under
+  CC BY-SA 4.0 (edits before June 2023: CC BY-SA 3.0);
+- contains information from [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2),
+  which is made available under the
+  [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+
+The word list, `data/dict.full` and the `dict.utf8` built from it, is under
+the Apache License 2.0; see `data/dict_license`.
+
