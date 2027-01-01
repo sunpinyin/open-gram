@@ -12,11 +12,22 @@ open-gram includes 4 parts
 corpus collection
 =================
 
-1. crawl Chinese web sites using scrapy, grab the body HTML pages of them
-2. proprocess the pages
-   - detect the encoding
-   - remove HTML tags and other stuff we are not interested in
-   - split the text into sentences
+The scripts in ``corpus/`` turn open-licensed text into the ``corpus.utf8`` that
+the SunPinyin SLM tools train on: simplified Chinese, one document per line,
+complete sentences only::
+
+    pip install -r corpus/requirements.txt
+    corpus/wiki2text.py zhwiki-latest-pages-articles.xml.bz2 > wiki.utf8
+    corpus/fineweb2text.py -n 3000000000 000_00000.parquet > web.utf8
+    cat wiki.utf8 web.utf8 > corpus.utf8
+
+- ``wiki2text.py`` reads a Chinese Wikipedia dump (CC BY-SA).
+- ``fineweb2text.py`` reads the Mandarin part (``cmn_Hani``) of FineWeb-2,
+  web text from Common Crawl, released under ODC-By 1.0 and subject to Common
+  Crawl's terms of use. It adds the everyday language that Wikipedia lacks.
+
+Training itself is done with the tools in SunPinyin; see ``doc/SLM-train.mk``
+there.
 
 segmentation
 ============
