@@ -1,14 +1,18 @@
-# lm_sc.3gm.arpa-20270101
+# open-gram data files
 
-SunPinyin trigram language model in the ARPA dialect read by `slmpack`. It
-goes with `dict.utf8` built from `data/dict.full` in this commit, which is
-the same file as `dict.utf8-20131214`.
+This directory holds the data files that `sunpinyin-dictgen` downloads: the
+newest `dict.utf8-*.tar.bz2` and `lm_sc.3gm.arpa-*.tar.bz2` by date.
 
+`lm_sc.3gm.arpa-20270101` is a SunPinyin trigram language model in the ARPA
+dialect read by `slmpack`. It goes with `dict.utf8-20131214`, which is the
+`dict.utf8` that `data/dict.full` in this commit builds.
+
+    tar xjf dict.utf8-20131214.tar.bz2
     tar xjf lm_sc.3gm.arpa-20270101.tar.bz2
     cp /path/to/SLM-inst.mk Makefile    # from sunpinyin doc/
     make && make install
 
-## Training text
+## lm_sc.3gm.arpa-20270101: training text
 
 5.3 GB of simplified Chinese, 1.12 billion words after segmentation:
 
