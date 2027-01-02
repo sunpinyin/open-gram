@@ -3,57 +3,72 @@
 This directory holds the data files that `sunpinyin-dictgen` downloads: the
 newest `dict.utf8-*.tar.bz2` and `lm_sc.3gm.arpa-*.tar.bz2` by date.
 
-`lm_sc.3gm.arpa-20270101` is a SunPinyin trigram language model in the ARPA
+`lm_sc.3gm.arpa-20270102` is a SunPinyin trigram language model in the ARPA
 dialect read by `slmpack`. It goes with `dict.utf8-20131214`, which is the
 `dict.utf8` that `data/dict.full` in this commit builds.
 
     tar xjf dict.utf8-20131214.tar.bz2
-    tar xjf lm_sc.3gm.arpa-20270101.tar.bz2
+    tar xjf lm_sc.3gm.arpa-20270102.tar.bz2
     cp /path/to/SLM-inst.mk Makefile    # from sunpinyin doc/
     make && make install
 
-## lm_sc.3gm.arpa-20270101: training text
+It is about twice the size of `lm_sc.3gm.arpa-20270101`, which is kept here:
+the `lm_sc.t3g` built from it is 85 MB instead of 39 MB.
 
-5.3 GB of simplified Chinese, 1.12 billion words after segmentation:
+## lm_sc.3gm.arpa-20270102: training text
 
-- **Chinese Wikipedia**, `zhwiki-20261201-pages-articles.xml.bz2`, converted
-  with `corpus/wiki2text.py`; every 100th article was held out for testing.
-  Wikipedia text is licensed under CC BY-SA.
+5.0 GB of simplified Chinese, 1.10 billion words after segmentation:
+
 - **FineWeb-2**, Mandarin (`cmn_Hani`), `data/cmn_Hani/train/000_00000.parquet`,
-  the first 3 GB of the output of `corpus/fineweb2text.py -n 3000000000`.
+  the first 4.5 GB of the output of `corpus/fineweb2text.py -n 4500000000`.
   FineWeb-2 is released under ODC-By 1.0 and is subject to Common Crawl's terms
   of use.
+- **Chinese Wikipedia**, 505 MB: `20231101.zh/train-00001-of-00006.parquet` and
+  `train-00003-of-00006.parquet` of the `wikimedia/wikipedia` dataset on
+  Hugging Face, converted with `corpus/fineweb2text.py`; the last 5,000
+  articles of the output were held out for testing. Wikipedia text is licensed
+  under CC BY-SA.
+
+Wikipedia is a tenth of the text, where it was 43% for 20270101. More of it
+makes the model better at encyclopedic text and worse at everything else.
 
 ## Training
 
-SunPinyin `a8eca49` (difanz/sunpinyin), which has the `slmprune` fix,
-`doc/SLM-train.mk` with its default parameters:
+SunPinyin `3d2ad39` (difanz/sunpinyin), `doc/SLM-train.mk`, keeping twice as
+many bigrams and three times as many trigrams as its default:
 
-    make JOBS=4 mmseg_trigram
-    make JOBS=4 slm_trigram
-    make JOBS=4 slm3_info lexicon3
+    K='SLM3_KEEP=100000 5000000 3000000'
+    make JOBS=4 "$K" mmseg_trigram
+    make JOBS=4 "$K" slm_trigram
+    make JOBS=4 "$K" slm3_info lexicon3
 
 That is one maximum-matching segmentation and one re-segmentation with the
-first model. The model keeps 71,743 unigrams, 2,500,000 bigrams and 1,000,000
-trigrams.
+first model. The model keeps 73,734 unigrams, 5,000,000 bigrams and 3,000,000
+trigrams, with 58,831 distinct words at the end of its trigrams.
 
 ## Evaluation
 
-Pinyin-to-hanzi character accuracy, 10,000 runs of in-lexicon words per test
-set, each word typed with its most common reading, decoded with the same
-lexicon:
+Pinyin-to-hanzi character accuracy, measured with `eval/harness` of SunPinyin
+in mode `run`: 4,000 sentences per test set, every run of in-lexicon words
+typed with the most common reading of each word and decoded with the same
+lexicon.
 
-| test set | 20140820 | 20270101 |
+| test set | 20270101 | 20270102 |
 |---|---|---|
-| Chinese Wikipedia, held-out articles | 82.2% | 91.8% |
-| FineWeb-2 `cmn_Hani` test split | 86.1% | 91.9% |
-| ChID (news and fiction) | 87.2% | 90.6% |
-| TNEWS (news headlines) | 83.5% | 89.4% |
-| iflytek (app descriptions) | 85.7% | 91.7% |
-| CSL (paper abstracts) | 81.8% | 90.5% |
+| TNEWS (news headlines) | 89.30% | 91.27% |
+| FineWeb-2 `cmn_Hani` test split | 90.69% | 92.22% |
+| iflytek (app descriptions) | 92.40% | 93.95% |
+| ChID (news and fiction) | 90.28% | 91.56% |
+| CSL (paper abstracts) | 89.59% | 90.45% |
+| Chinese Wikipedia, held-out articles | 90.39% | 89.26% |
 
-The previous release kept only 9 distinct words at the end of its trigrams,
-because of the `slmprune` bug; this one keeps 43,640.
+The Wikipedia articles of the last row were held out from 20270102 only; the
+dump 20270101 was trained on contains them.
+
+Decoding a run takes 10 to 15% longer with the larger model.
+
+For 20270101 against the release before it, 20140820, see the history of this
+file.
 
 ## License
 
